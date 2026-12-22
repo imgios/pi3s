@@ -40,7 +40,7 @@
   "packageRules": [
     {
       "description": "Global: Disable rate limiting for all updates",
-      "matchDatasources": ["docker", "helm", "github-tags", "github-releases"],
+      "matchDatasources": ["docker", "helmv3", "github-tags", "github-releases"],
       "rangeStrategy": "auto"
     },
     {
@@ -82,8 +82,8 @@
     },
     {
       "description": "Helm Chart: Default commit/PR format",
-      "matchDatasources": ["helm"],
-      "matchManagers": ["helm"],
+      "matchDatasources": ["helmv3"],
+      "matchManagers": ["helmv3"],
       "commitMessagePrefix": "chore(helm):",
       "commitMessageTopic": "{{depName}}",
       "commitMessageExtra": "({{currentValue}} -> {{newValue}})",
@@ -91,7 +91,7 @@
     },
     {
       "description": "Helm Chart: kube-prometheus-stack — automerge up to minor",
-      "matchDatasources": ["helm"],
+      "matchDatasources": ["helmv3"],
       "matchPackageNames": ["kube-prometheus-stack"],
       "matchUpdateTypes": ["minor", "patch"],
       "automerge": true,
@@ -100,7 +100,7 @@
     },
     {
       "description": "Helm Chart: Other Helm charts — no automerge, needs review",
-      "matchDatasources": ["helm"],
+      "matchDatasources": ["helmv3"],
       "automerge": false,
       "labels": ["needs-review", "area/kubernetes"]
     },
