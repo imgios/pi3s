@@ -8,22 +8,24 @@
   "automergeStrategy": "squash",
   "semanticCommits": "enabled",
   "separateMajorMinor": true,
-  "regexManagers": [
+  "customManagers": [
     {
       "description": "HelmRelease values: Container images with repository + tag on separate lines",
-      "fileMatch": [
+      "customType": "regex",
+      "managerFilePatterns": [
         "(^|/)kubernetes/apps/.*(helm-)?release\\.ya?ml$",
         "(^|/)kubernetes/infrastructure/.*(helm-)?release\\.ya?ml$"
       ],
       "matchStrings": [
-        "repository:\\s*['\"]?(?<depName>[^'\"\\s]+)['\"]?\\s*\\n(?:[^\\n]*\\n){0,3}?\\s*tag:\\s*['\"]?(?<currentValue>[^'\"\\s@]+)"
+        "repository:\\s*['\"]?(?<depName>[^'\"\\s]+)['\"]?\\s*\\n(?:[^\\n]*\\n){0,3}?\\s*tag:\\s*['\"]?(?<currentValue>[^'\"\\s]+)"
       ],
       "datasourceTemplate": "docker",
       "packageNameTemplate": "{{{depName}}}"
     },
     {
       "description": "Container images: match single-line image",
-      "fileMatch": [
+      "customType": "regex",
+      "managerFilePatterns": [
         "(^|/)kubernetes/apps/.*\\.ya?ml$",
         "(^|/)kubernetes/infrastructure/.*\\.ya?ml$"
       ],
@@ -35,22 +37,42 @@
     }
   ],
   "flux": {
-    "fileMatch": ["(^|/)kubernetes/(apps|infrastructure)/.+\\.ya?ml$"]
+    "fileMatch": [
+      "(^|/)kubernetes/(apps|infrastructure)/.+\\.ya?ml$"
+    ]
   },
   "packageRules": [
     {
       "description": "Global: Disable rate limiting for all updates",
-      "matchDatasources": ["docker", "helmv3", "github-tags", "github-releases"],
+      "matchDatasources": [
+        "docker",
+        "helmv3",
+        "github-tags",
+        "github-releases"
+      ],
       "rangeStrategy": "auto"
     },
     {
-      "description": "Container: Default Container images commit/PR format",
+      "description": "Container: Default Container images commit/PR format and grouping",
       "matchDatasources": ["docker"],
-      "matchManagers": ["regex"],
+      "matchManagers": ["custom.regex"],
       "commitMessagePrefix": "chore(images):",
       "commitMessageTopic": "{{depName}}",
       "commitMessageExtra": "({{currentValue}} -> {{newValue}})",
+      "groupName": "{{{depName}}} Docker updates",
       "labels": ["area/kubernetes"]
+    },
+    {
+      "description": "Container: Fallback for other Container images — needs review",
+      "matchDatasources": ["docker"],
+      "matchPackageNames": [
+        "!ghcr.io/home-operations/home-assistant",
+        "!home-operations/home-assistant",
+        "!ghcr.io/librespeed/speedtest",
+        "!librespeed/speedtest"
+      ],
+      "automerge": false,
+      "labels": ["needs-review", "area/kubernetes"]
     },
     {
       "description": "Container: home-assistant — automerge up to minor",
@@ -69,16 +91,10 @@
         "ghcr.io/librespeed/speedtest",
         "librespeed/speedtest"
       ],
-      "matchUpdateTypes": ["minor", "patch"],
+      "matchUpdateTypes": ["minor", "patch", "digest"],
       "automerge": true,
       "automergeType": "pr",
       "labels": ["safe-update", "area/kubernetes"]
-    },
-    {
-      "description": "Container: Fallback for other Container images — needs review",
-      "matchDatasources": ["docker"],
-      "automerge": false,
-      "labels": ["needs-review", "area/kubernetes"]
     },
     {
       "description": "Helm Chart: Default commit/PR format",
