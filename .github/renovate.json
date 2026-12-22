@@ -44,7 +44,7 @@
   },
   "packageRules": [
     {
-      "description": "Global: Disable rate limiting for all updates",
+      "description": "Global: Default range strategy",
       "matchDatasources": [
         "docker",
         "helm",
@@ -52,6 +52,23 @@
         "github-releases"
       ],
       "rangeStrategy": "auto"
+    },
+    {
+      "description": "Flux: Default Kubernetes labels and review",
+      "matchManagers": ["flux"],
+      "addLabels": [
+        "needs-review",
+        "area/kubernetes"
+      ],
+      "automerge": false
+    },
+    {
+      "description": "Flux: HelmRelease chart commit format",
+      "matchManagers": ["flux"],
+      "matchDatasources": ["helm"],
+      "commitMessagePrefix": "chore(helm):",
+      "commitMessageTopic": "{{depName}}",
+      "commitMessageExtra": "({{currentValue}} -> {{newValue}})"
     },
     {
       "description": "Container: Default Container images commit/PR format and grouping",
@@ -120,6 +137,9 @@
       "description": "Helm Chart: Other Helm charts — no automerge, needs review",
       "matchManagers": ["helmv3"],
       "matchDatasources": ["helm"],
+      "matchPackageNames": [
+        "!kube-prometheus-stack"
+      ],
       "automerge": false,
       "addLabels": ["needs-review"]
     },
