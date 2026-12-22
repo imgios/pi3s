@@ -60,16 +60,8 @@ jobs:
       - name: Checkout Pull Request Branch
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          # path: pull
           persist-credentials: false
           token: ${{ steps.app-token.outputs.token }}
-      # - name: Checkout Default Branch
-      #   uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      #   with:
-      #     path: default
-      #     persist-credentials: false
-      #     ref: ${{ github.event.repository.default_branch }}
-      #     token: ${{ steps.app-token.outputs.token }}
       - uses: home-operations/flate/action@v0.8.2
         with:
           cache: true
