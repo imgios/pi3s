@@ -1,4 +1,4 @@
-name: Flux Local
+name: Homelab CI
 
 on:
   pull_request:
@@ -14,9 +14,12 @@ concurrency:
 permissions:
   contents: read
 
+env:
+  FLATE_PATH: ./kubernetes/pi3s
+
 jobs:
   filter:
-    name: Flux Local - Filter
+    name: Filter
     runs-on: ubuntu-latest
     outputs:
       changed-files: ${{ steps.changed-files.outputs.changed_files }}
@@ -26,52 +29,26 @@ jobs:
         uses: bjw-s-labs/action-changed-files@147be9638332cf68fd60714a610509d7a9360d60 # v0.7.0
         with:
           patterns: kubernetes/**/*
-
   test:
     if: ${{ needs.filter.outputs.changed-files != '[]' }}
     needs: filter
     name: Flux Local - Test
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
-      - name: Generate Token
-        uses: actions/create-github-app-token@bcd2ba49218906704ab6c1aa796996da409d3eb1 # v3.2.0
-        id: app-token
-        with:
-          app-id: ${{ secrets.BOT_APP_ID }}
-          private-key: ${{ secrets.BOT_APP_PRIVATE_KEY }}
-
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-          token: ${{ steps.app-token.outputs.token }}
-
-      - name: Run flux-local test
-        uses: docker://ghcr.io/allenporter/flux-local:v8.4.0
-        env:
-          GITHUB_TOKEN: ${{ steps.app-token.outputs.token }}
+      - uses: home-operations/flate/action@v0.7.0
         with:
-          args: >-
-            test
-            --all-namespaces
-            --enable-helm
-            --path /github/workspace/kubernetes/pi3s
-            --verbose
-
+          cache: true
+      - name: test
+        run: flate test
   diff:
-    if: ${{ needs.filter.outputs.changed-files != '[]' }}
-    needs: filter
-    name: Flux Local - Diff
-    runs-on: ubuntu-latest
     permissions:
       contents: read
-      pull-requests: write
-    strategy:
-      matrix:
-        resource:
-          - helmrelease
-          - kustomization
-      fail-fast: false
     steps:
       - name: Generate Token
         uses: actions/create-github-app-token@bcd2ba49218906704ab6c1aa796996da409d3eb1 # v3.2.0
@@ -79,14 +56,12 @@ jobs:
         with:
           app-id: ${{ secrets.BOT_APP_ID }}
           private-key: ${{ secrets.BOT_APP_PRIVATE_KEY }}
-
       - name: Checkout Pull Request Branch
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           path: pull
           persist-credentials: false
           token: ${{ steps.app-token.outputs.token }}
-
       - name: Checkout Default Branch
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -94,30 +69,16 @@ jobs:
           persist-credentials: false
           ref: ${{ github.event.repository.default_branch }}
           token: ${{ steps.app-token.outputs.token }}
-
-      - name: Run flux-local diff
-        uses: docker://ghcr.io/allenporter/flux-local:v8.4.0
-        env:
-          GITHUB_TOKEN: ${{ steps.app-token.outputs.token }}
+      - uses: home-operations/flate/action@v0.7.0
         with:
-          args: >-
-            diff ${{ matrix.resource }}
-            --unified 6
-            --path /github/workspace/pull/kubernetes/pi3s
-            --path-orig /github/workspace/default/kubernetes/pi3s
-            --strip-attrs "helm.sh/chart,checksum/config,app.kubernetes.io/version,chart"
-            --limit-bytes 10000
-            --all-namespaces
-            --sources "flux-system"
-            --output-file diff.patch
-
+          cache: true
+      - run: flate diff --base origin/main -o diff >> diff.patch
       - name: Generate Diff
         id: diff
         run: |-
           echo 'diff<<EOF' >> $GITHUB_OUTPUT
           cat diff.patch >> $GITHUB_OUTPUT
           echo 'EOF' >> $GITHUB_OUTPUT
-
       - if: ${{ steps.diff.outputs.diff != '' }}
         name: Add Comment
         uses: marocchino/sticky-pull-request-comment@5770ad5eb8f42dd2c4f34da00c94c5381e49af88 # v3.0.5
@@ -128,21 +89,22 @@ jobs:
             ```diff
             ${{ steps.diff.outputs.diff }}
             ```
-
+  
   success:
     if: ${{ !cancelled() }}
     needs:
+      - filter
       - test
       - diff
-    name: Flux Local - Success
+    name: Build Success
     runs-on: ubuntu-latest
     steps:
       - name: Any jobs failed?
-        if: ${{ contains(needs.*.result, 'failure') }}
+        if: ${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') }}
         run: exit 1
 
       - name: All jobs passed or skipped?
-        if: ${{ !(contains(needs.*.result, 'failure')) }}
-
-
-        run: echo "All jobs passed or skipped" && echo "${{ toJSON(needs.*.result) }}"
+        if: ${{ !(contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')) }}
+        env:
+          RESULTS: ${{ toJSON(needs.*.result) }}
+        run: echo "All jobs passed or skipped" && echo "$RESULTS"
