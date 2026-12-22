@@ -5,6 +5,8 @@
 
 Mono repository for the `arm` homelab cluster, which is built using Raspberry <i><b>Pi</b></i>'s and k<i><b>3s</b></i>. I try to adhere to GitOps methodologies using tools such as [Flux ↗](https://fluxcd.io/), [Git ↗](https://git-scm.com/) and [K3s ↗](https://k3s.io/).
 
+> Up-to-date docs from DeepWiki: [📖 Docs](https://deepwiki.com/imgios/pi3s).
+
 ## 🖥️ Hardware
 
 | Device | OS Disk Size | Data Disk Size | Ram | OS | Function |
