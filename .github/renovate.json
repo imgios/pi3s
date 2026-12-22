@@ -1,3 +1,4 @@
+
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": ["config:base"],
@@ -46,7 +47,7 @@
       "description": "Global: Disable rate limiting for all updates",
       "matchDatasources": [
         "docker",
-        "helmv3",
+        "helm",
         "github-tags",
         "github-releases"
       ],
@@ -60,7 +61,7 @@
       "commitMessageTopic": "{{depName}}",
       "commitMessageExtra": "({{currentValue}} -> {{newValue}})",
       "groupName": "{{{depName}}} Docker updates",
-      "labels": ["area/kubernetes"]
+      "addLabels": ["area/kubernetes"]
     },
     {
       "description": "Container: Fallback for other Container images — needs review",
@@ -72,7 +73,7 @@
         "!librespeed/speedtest"
       ],
       "automerge": false,
-      "labels": ["needs-review", "area/kubernetes"]
+      "addLabels": ["needs-review"]
     },
     {
       "description": "Container: home-assistant — automerge up to minor",
@@ -83,7 +84,7 @@
       "matchUpdateTypes": ["minor", "patch", "digest"],
       "automerge": true,
       "automergeType": "pr",
-      "labels": ["safe-update", "area/kubernetes"]
+      "addLabels": ["safe-update"]
     },
     {
       "description": "Container: librespeed — automerge up to minor",
@@ -94,31 +95,33 @@
       "matchUpdateTypes": ["minor", "patch", "digest"],
       "automerge": true,
       "automergeType": "pr",
-      "labels": ["safe-update", "area/kubernetes"]
+      "addLabels": ["safe-update"]
     },
     {
       "description": "Helm Chart: Default commit/PR format",
-      "matchDatasources": ["helmv3"],
       "matchManagers": ["helmv3"],
+      "matchDatasources": ["helm"],
       "commitMessagePrefix": "chore(helm):",
       "commitMessageTopic": "{{depName}}",
       "commitMessageExtra": "({{currentValue}} -> {{newValue}})",
-      "labels": ["area/kubernetes"]
+      "addLabels": ["area/kubernetes"]
     },
     {
       "description": "Helm Chart: kube-prometheus-stack — automerge up to minor",
-      "matchDatasources": ["helmv3"],
+      "matchManagers": ["helmv3"],
+      "matchDatasources": ["helm"],
       "matchPackageNames": ["kube-prometheus-stack"],
       "matchUpdateTypes": ["minor", "patch"],
       "automerge": true,
       "automergeType": "pr",
-      "labels": ["safe-update", "area/kubernetes"]
+      "addLabels": ["safe-update"]
     },
     {
       "description": "Helm Chart: Other Helm charts — no automerge, needs review",
-      "matchDatasources": ["helmv3"],
+      "matchManagers": ["helmv3"],
+      "matchDatasources": ["helm"],
       "automerge": false,
-      "labels": ["needs-review", "area/kubernetes"]
+      "addLabels": ["needs-review"]
     },
     {
       "description": "GitHub Actions: Default commit/PR format",
@@ -128,7 +131,7 @@
       "commitMessageTopic": "{{depName}}",
       "commitMessageExtra": "({{currentValue}} -> {{newValue}})",
       "automerge": false,
-      "labels": ["needs-review", "area/github"]
+      "addLabels": ["needs-review", "area/github"]
     },
     {
       "description": "Kustomize: Default commit/PR format",
@@ -138,7 +141,7 @@
       "commitMessageTopic": "{{depName}}",
       "commitMessageExtra": "({{currentValue}} -> {{newValue}})",
       "automerge": false,
-      "labels": ["needs-review", "area/kubernetes"]
+      "addLabels": ["needs-review", "area/kubernetes"]
     }
   ]
 }
