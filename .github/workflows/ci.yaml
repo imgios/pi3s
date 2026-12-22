@@ -32,7 +32,7 @@ jobs:
   test:
     if: ${{ needs.filter.outputs.changed-files != '[]' }}
     needs: filter
-    name: Flux Local - Test
+    name: Test
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -47,6 +47,7 @@ jobs:
       - name: test
         run: flate test
   diff:
+    runs-on: ubuntu-latest
     permissions:
       contents: read
     steps:
