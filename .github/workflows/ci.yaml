@@ -41,7 +41,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: home-operations/flate/action@v0.8.2
+      - uses: home-operations/flate/action@v0.8.3
         with:
           cache: true
       - name: test
@@ -62,7 +62,7 @@ jobs:
         with:
           persist-credentials: false
           token: ${{ steps.app-token.outputs.token }}
-      - uses: home-operations/flate/action@v0.8.2
+      - uses: home-operations/flate/action@v0.8.3
         with:
           cache: true
       - run: flate diff --base origin/main -o diff >> diff.patch
